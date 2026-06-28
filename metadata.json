@@ -1,0 +1,6 @@
+{
+  "name": "Priora AI",
+  "description": "An proactive, AI-powered productivity companion that helps you prioritize tasks, plan your schedule, parse messy brain dumps, track habits, and tackle deadlines before they are missed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

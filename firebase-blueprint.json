@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User specific goals, name, and background information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "integer" },
+        "education": { "type": "string" },
+        "goal": { "type": "string" },
+        "dailyHours": { "type": "integer" }
+      },
+      "required": ["name", "education", "goal", "dailyHours"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A productivity task representing actionable items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Work", "Personal", "Health", "Finance", "Learning", "Other"] },
+        "dueDate": { "type": "string" },
+        "urgency": { "type": "string", "enum": ["urgent", "not-urgent"] },
+        "impact": { "type": "string", "enum": ["high", "medium", "low"] },
+        "effort": { "type": "string", "enum": ["high", "medium", "low"] },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "aiScore": { "type": "integer" },
+        "aiPriorityReason": { "type": "string" },
+        "subtasks": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "timeBlock": { "type": "string" },
+        "deadlineRisk": { "type": "string", "enum": ["high", "medium", "low", "none"] },
+        "riskReason": { "type": "string" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "duration": { "type": "number" }
+      },
+      "required": ["id", "title", "category", "urgency", "impact", "effort", "status", "createdAt", "priority", "duration"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "A long-term target milestone",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "achieved"] },
+        "category": { "type": "string" },
+        "progress": { "type": "integer" }
+      },
+      "required": ["id", "title", "targetDate", "status", "category", "progress"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A habit tracked to build consistency",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly"] },
+        "streak": { "type": "integer" },
+        "lastCompleted": { "type": "string" },
+        "history": { "type": "object" }
+      },
+      "required": ["id", "title", "frequency", "streak", "history"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message exchanged in the Priora AI chat assistant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "sender", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "The user focus profile configuration"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Collection of tasks owned by the user"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Collection of long term focus goals"
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Collection of active identity habits"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "AI Chat History messages"
+    }
+  }
+}
