@@ -28,12 +28,6 @@ export default function BrainDump({ onAddTasks }: BrainDumpProps) {
   const [voiceStatus, setVoiceStatus] = useState('');
   const [recordingTimer, setRecordingTimer] = useState(0);
 
-  const sampleBrainDump = () => {
-    setBrainDumpText(
-      "Okay so, I need to write the draft proposal for the new project by tomorrow afternoon. Oh, and I must buy groceries (eggs, milk, coffee) tonight. I should also finish the final bugs in the sign-in page today, which will take quite a bit of coding effort but it is super high impact. Sometime this weekend I really need to do a 30 minute jogging session for health, and check my bank account balance to pay rent."
-    );
-  };
-
   // Web Speech API / Simulated transcript fallback
   const startVoiceInput = () => {
     setIsRecording(true);
@@ -181,14 +175,6 @@ export default function BrainDump({ onAddTasks }: BrainDumpProps) {
           >
             {isRecording ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-rose-400 fill-rose-400/10" />}
             {isRecording ? `Listening (${recordingTimer}s)...` : 'Voice Record'}
-          </button>
-          
-          <button 
-            id="btn-sample-dump"
-            onClick={sampleBrainDump}
-            className="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors bg-indigo-500/10 hover:bg-indigo-500/15 px-2.5 py-1.5 rounded-lg focus:outline-none"
-          >
-            Try Sample
           </button>
         </div>
       </div>

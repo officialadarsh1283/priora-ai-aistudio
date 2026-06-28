@@ -48,86 +48,25 @@ import { onAuthStateChanged, signInWithPopup, signOut, User as FirebaseUser } fr
 import { doc, getDoc, setDoc, collection, getDocs, deleteDoc } from 'firebase/firestore';
 
 // Pre-populate with default onboarding tasks if local storage is empty
-const INITIAL_TASKS: Task[] = [
-  {
-    id: 'task-1',
-    title: 'Write technical specifications for sign-in page',
-    description: 'Document the OAuth callback mechanism, JWT token schema, and error handling behaviors.',
-    category: 'Work',
-    urgency: 'urgent',
-    impact: 'high',
-    effort: 'high',
-    status: 'in_progress',
-    aiScore: 92,
-    aiPriorityReason: 'Critical high-impact project blocker with high implementation complexity.',
-    priority: 'high',
-    duration: 3,
-    subtasks: [
-      { id: 'sub-1-1', title: 'Draft JWT token layout', completed: true },
-      { id: 'sub-1-2', title: 'Confirm environment configs with infrastructure lead', completed: false },
-      { id: 'sub-1-3', title: 'Review security guidelines for OAuth redirects', completed: false }
-    ],
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString()
-  },
-  {
-    id: 'task-2',
-    title: 'Perform weekly grocery run',
-    description: 'Purchase eggs, oat milk, fresh vegetables, dark roast coffee beans, and healthy snacks.',
-    category: 'Personal',
-    urgency: 'not-urgent',
-    impact: 'medium',
-    effort: 'low',
-    status: 'todo',
-    aiScore: 45,
-    aiPriorityReason: 'Low-friction personal maintenance task, good to complete in evening downtime.',
-    priority: 'medium',
-    duration: 1.5,
-    subtasks: [],
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
-  },
-  {
-    id: 'task-3',
-    title: 'Finish reading Chapter 4 of System Design manual',
-    description: 'Focus heavily on database partitioning, horizontal vs vertical scaling, and caching strategies.',
-    category: 'Learning',
-    urgency: 'not-urgent',
-    impact: 'high',
-    effort: 'medium',
-    status: 'todo',
-    aiScore: 68,
-    aiPriorityReason: 'Long-term high-value skill investment. Schedule structured study blocks.',
-    priority: 'low',
-    duration: 2,
-    subtasks: [],
-    createdAt: new Date(Date.now() - 3600000 * 6).toISOString()
-  }
-];
+const INITIAL_TASKS: Task[] = [];
 
 const INITIAL_PROFILE: UserProfile = {
-  name: "Alex Rivera",
-  age: 23,
-  education: "Computer Science Student & Freelancer",
-  goal: "Build Priora AI to maximum potential and ace exams",
+  name: "Guest User",
+  age: 0,
+  education: "",
+  goal: "",
   dailyHours: 6
 };
 
-const INITIAL_HABITS: Habit[] = [
-  { id: 'hab-1', title: 'Plan priorities first thing in the morning', frequency: 'daily', streak: 3, history: {} },
-  { id: 'hab-2', title: 'Complete at least 1 high-impact task', frequency: 'daily', streak: 5, history: {} }
-];
+const INITIAL_HABITS: Habit[] = [];
 
-const INITIAL_GOALS: Goal[] = [
-  { id: 'goal-1', title: 'Ship the authentication flow update', targetDate: '2026-06-30', status: 'active', category: 'Work', progress: 60 },
-  { id: 'goal-2', title: 'Maintain system-design study consistency', targetDate: '2026-07-15', status: 'active', category: 'Learning', progress: 40 }
-];
+const INITIAL_GOALS: Goal[] = [];
 
 const DEFAULT_WELCOME_MESSAGE = (name: string) => `Hello **${name}**! I am **Priora**, your intelligent productivity companion. 
 
-I have fully ingested your tasks, focus metrics, and academic/professional goals. Here is what I recommend:
-1. Tap any **Preset Prompt** below to get instant prioritization strategies.
-2. Tell me about any mental blockers you have, or let me draft a custom focus schedule based on your available study hours.
+Welcome! Start by creating your first task.
 
-What shall we conquer first?`;
+I am here to help you evaluate your goals, prioritize your roadmap, build healthy daily habits, and draft custom focus schedules. What shall we conquer first?`;
 
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -188,7 +127,12 @@ export default function App() {
       // Tasks
       const storedTasks = localStorage.getItem('ai_tasks_prioritizer_tasks');
       if (storedTasks) {
-        setTasks(JSON.parse(storedTasks));
+        const parsed = JSON.parse(storedTasks) as Task[];
+        const filtered = parsed.filter(t => t.id !== 'task-1' && t.id !== 'task-2' && t.id !== 'task-3');
+        setTasks(filtered);
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem('ai_tasks_prioritizer_tasks', JSON.stringify(filtered));
+        }
       } else {
         setTasks(INITIAL_TASKS);
       }
@@ -196,7 +140,13 @@ export default function App() {
       // Profile
       const storedProfile = localStorage.getItem('priora_user_profile');
       if (storedProfile) {
-        setProfile(JSON.parse(storedProfile));
+        const parsed = JSON.parse(storedProfile) as UserProfile;
+        if (!parsed.name || parsed.name === "Alex Rivera" || parsed.name.includes("Alex") || parsed.name.includes("Rivera")) {
+          setProfile(INITIAL_PROFILE);
+          localStorage.setItem('priora_user_profile', JSON.stringify(INITIAL_PROFILE));
+        } else {
+          setProfile(parsed);
+        }
       } else {
         setProfile(INITIAL_PROFILE);
       }
@@ -204,7 +154,12 @@ export default function App() {
       // Habits
       const storedHabits = localStorage.getItem('priora_ai_habits');
       if (storedHabits) {
-        setHabits(JSON.parse(storedHabits));
+        const parsed = JSON.parse(storedHabits) as Habit[];
+        const filtered = parsed.filter(h => h.id !== 'hab-1' && h.id !== 'hab-2');
+        setHabits(filtered);
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem('priora_ai_habits', JSON.stringify(filtered));
+        }
       } else {
         setHabits(INITIAL_HABITS);
       }
@@ -212,7 +167,12 @@ export default function App() {
       // Goals
       const storedGoals = localStorage.getItem('priora_ai_goals');
       if (storedGoals) {
-        setGoals(JSON.parse(storedGoals));
+        const parsed = JSON.parse(storedGoals) as Goal[];
+        const filtered = parsed.filter(g => g.id !== 'goal-1' && g.id !== 'goal-2');
+        setGoals(filtered);
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem('priora_ai_goals', JSON.stringify(filtered));
+        }
       } else {
         setGoals(INITIAL_GOALS);
       }
@@ -918,14 +878,17 @@ export default function App() {
     }
     
     return rotatedDays.map((d, index) => {
+      if (totalTasks === 0) {
+        return { day: d, completed: 0, score: 0 };
+      }
       const isToday = index === 6;
       if (isToday) {
-        return { day: d, completed: completedTasks, score: Math.max(15, productivityScore) };
+        return { day: d, completed: completedTasks, score: productivityScore };
       }
       
       // Create a deterministic stable trendline scaling with the current completed tasks and score
       const completedSeed = Math.max(0, Math.floor((completedTasks * (index + 2)) / 9));
-      const scoreSeed = Math.min(100, Math.max(20, Math.floor((productivityScore * (index + 3)) / 9)));
+      const scoreSeed = Math.min(100, Math.floor((productivityScore * (index + 3)) / 9));
       return {
         day: d,
         completed: completedSeed,
@@ -1213,6 +1176,22 @@ export default function App() {
                   </div>
                 </div>
 
+                {tasks.length === 0 && (
+                  <div className="bg-gradient-to-br from-indigo-950/40 via-indigo-900/20 to-slate-900/30 border border-indigo-500/20 rounded-2xl p-8 text-center flex flex-col items-center justify-center space-y-4 shadow-xl">
+                    <Sparkles className="w-12 h-12 text-indigo-400 animate-pulse" />
+                    <h3 className="text-lg font-bold text-white">Welcome! Start by creating your first task.</h3>
+                    <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+                      Priora is ready. Populate your task pool to leverage intelligent scheduling, Eisenhower priority layouts, habits building, and cognitive focus assistance.
+                    </p>
+                    <button
+                      onClick={() => setCurrentView('tasks')}
+                      className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-6 py-3 rounded-xl transition duration-150 shadow-lg shadow-indigo-500/15"
+                    >
+                      Go to Tasks Manager &rarr;
+                    </button>
+                  </div>
+                )}
+
                 {/* Dashboard Core Metric Cards Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Metric 1: Pending Backlog */}
@@ -1486,7 +1465,13 @@ export default function App() {
                 </div>
 
                 {/* Tasks Roadmap / Backlog List */}
-                {processedTasks.length === 0 ? (
+                {tasks.length === 0 ? (
+                  <div className="bg-slate-900/20 border border-white/5 rounded-2xl p-12 text-center flex flex-col items-center justify-center">
+                    <Sparkles className="w-10 h-10 text-indigo-400 animate-pulse mb-3" />
+                    <h3 className="text-base font-bold text-white">Welcome! Start by creating your first task.</h3>
+                    <p className="text-xs text-slate-400 mt-1.5 max-w-sm">Your backlog is empty. Create a custom task using the button above to begin structuring your day and tracking your goals.</p>
+                  </div>
+                ) : processedTasks.length === 0 ? (
                   <div className="bg-slate-900/20 border border-white/5 rounded-2xl p-12 text-center flex flex-col items-center justify-center">
                     <CheckCircle2 className="w-10 h-10 text-slate-600 mb-3" />
                     <h3 className="text-base font-bold text-white">Backlog Clear</h3>
